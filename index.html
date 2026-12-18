@@ -848,7 +848,7 @@
         if (albumError) throw albumError;
 
         renderServices(services);
-        albums = albumRows.map(album => ({
+        albums = await Promise.all(albumRows.map(async album => ({
           id: album.id,
           title: album.title,
           category: album.category,
@@ -859,13 +859,16 @@
           }[album.category],
           date: album.date_label,
           description: album.description,
-          photos: album.album_photos
+          photos: await Promise.all(album.album_photos
             .sort((a, b) => a.sort_order - b.sort_order)
-            .map(photo => ({
-              src: supabase.storage.from("portfolio").getPublicUrl(photo.storage_path).data.publicUrl,
-              alt: photo.alt
+            .map(async photo => {
+              const { data, error } = await supabase.storage
+                .from("portfolio")
+                .createSignedUrl(photo.storage_path, 3600);
+              if (error) throw error;
+              return { src: data.signedUrl, alt: photo.alt };
             }))
-        })).filter(album => album.photos.length > 0);
+        }))).then(rows => rows.filter(album => album.photos.length > 0));
         renderAlbums();
       } catch (error) {
         console.error("Impossible de charger le contenu administrable :", error);

@@ -132,16 +132,28 @@ create policy "Admins can manage album photos"
   with check ((select public.is_content_admin()));
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('portfolio', 'portfolio', true, 15728640, array['image/jpeg', 'image/png', 'image/webp'])
+values ('portfolio', 'portfolio', false, 15728640, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do update set
-  public = excluded.public,
+  public = false,
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Public can view portfolio images" on storage.objects;
-create policy "Public can view portfolio images"
+drop policy if exists "Public can view published portfolio images" on storage.objects;
+create policy "Public can view published portfolio images"
   on storage.objects for select to anon, authenticated
-  using (bucket_id = 'portfolio');
+  using (
+    bucket_id = 'portfolio'
+    and (
+      (select public.is_content_admin())
+      or exists (
+        select 1
+        from public.albums
+        where albums.id::text = split_part(storage.objects.name, '/', 1)
+          and albums.published
+      )
+    )
+  );
 
 drop policy if exists "Admins can upload portfolio images" on storage.objects;
 create policy "Admins can upload portfolio images"

@@ -186,8 +186,12 @@ if (!config.url || !config.anonKey) {
     document.getElementById("album-title-input").focus({ preventScroll: true });
   }
 
-  function publicPhotoUrl(path) {
-    return supabase.storage.from("portfolio").getPublicUrl(path).data.publicUrl;
+  async function privatePhotoUrl(path) {
+    const { data, error } = await supabase.storage
+      .from("portfolio")
+      .createSignedUrl(path, 3600);
+    if (error) throw error;
+    return data.signedUrl;
   }
 
   async function loadAlbums() {
@@ -196,6 +200,12 @@ if (!config.url || !config.anonKey) {
       .select("*, album_photos(id, storage_path, alt, sort_order)")
       .order("sort_order");
     if (error) throw error;
+    const photoUrls = new Map(await Promise.all(
+      albums.flatMap(album => album.album_photos.map(async photo => [
+        photo.id,
+        await privatePhotoUrl(photo.storage_path)
+      ]))
+    ));
 
     albumsAdminList.replaceChildren();
     albums.forEach(album => {
@@ -237,7 +247,7 @@ if (!config.url || !config.anonKey) {
           const figure = document.createElement("figure");
           figure.className = "relative";
           const image = document.createElement("img");
-          image.src = publicPhotoUrl(photo.storage_path);
+          image.src = photoUrls.get(photo.id);
           image.alt = photo.alt;
           image.loading = "lazy";
           image.className = "aspect-square w-full rounded object-cover";

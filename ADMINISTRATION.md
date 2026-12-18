@@ -5,7 +5,7 @@ La vitrine reste hébergée sur GitHub Pages. Supabase fournit l’authentificat
 ## Configuration initiale de Supabase
 
 1. Créez un projet Supabase, puis ouvrez **SQL Editor**.
-2. Exécutez `supabase/schema.sql`. Le script crée les tables, les règles d’accès, le bucket public du portfolio (JPEG/PNG/WebP, 15 Mo maximum par photo) et les trois prestations actuelles.
+2. Exécutez `supabase/schema.sql`. Le script crée les tables, les règles d’accès, le bucket privé du portfolio (JPEG/PNG/WebP, 15 Mo maximum par photo) et les trois prestations actuelles. Les visiteurs ne peuvent obtenir des liens temporaires que pour les photos d’albums publiés; les administrateurs peuvent également consulter les brouillons. Si le schéma avait déjà été exécuté, réexécutez-le pour rendre le bucket privé et appliquer les nouvelles règles.
 3. Dans **Authentication → Users**, créez et confirmez le compte `glorymuento100@gmail.com`.
 4. Dans SQL Editor, exécutez `supabase/bootstrap-owner.sql`. Ce script attribue le rôle `owner` à cette adresse et échoue explicitement si le compte n’existe pas encore.
 5. Dans **Project Settings → API**, copiez l’URL du projet et la clé publique (publishable ou ancienne clé anon) dans `supabase-config.js`. Ce sont des valeurs destinées au navigateur ; n’utilisez pas la clé service-role ici.
@@ -21,6 +21,6 @@ La vitrine reste hébergée sur GitHub Pages. Supabase fournit l’authentificat
 
 ## Utilisation
 
-Le propriétaire peut modifier les prix et les détails des prestations, masquer une offre, gérer les albums/photos et inviter des administrateurs secondaires par e-mail. Les éditeurs peuvent gérer les prestations et le portfolio, mais pas les comptes. Les photos se téléversent directement depuis le tableau de bord ; seuls les fichiers JPEG, PNG ou WebP de 15 Mo maximum sont acceptés.
+Le propriétaire peut modifier les prix et les détails des prestations, masquer une offre, gérer les albums/photos et inviter des administrateurs secondaires par e-mail. Les éditeurs peuvent gérer les prestations et le portfolio, mais pas les comptes. Les photos se téléversent directement depuis le tableau de bord ; seuls les fichiers JPEG, PNG ou WebP de 15 Mo maximum sont acceptés. Les liens temporaires des photos expirent après une heure.
 
 Si GitHub Pages utilise un domaine personnalisé ou une autre adresse, mettez à jour l’URL de redirection autorisée dans Supabase Auth ainsi que les valeurs `SITE_ORIGIN` et `SITE_URL` de la fonction Edge.
