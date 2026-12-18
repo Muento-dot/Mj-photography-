@@ -45,8 +45,11 @@
           <input id="login-password" type="password" autocomplete="current-password" required class="mt-2 w-full rounded border border-white/10 bg-dark px-4 py-3 text-white">
         </label>
         <button class="w-full rounded bg-gold px-4 py-3 font-semibold text-dark hover:bg-yellow-500">Se connecter</button>
+        <button id="forgot-password" type="button" class="w-full text-sm text-gold underline-offset-4 hover:underline">
+          Mot de passe oublié ?
+        </button>
       </form>
-      <p id="login-message" role="status" class="mt-4 text-sm text-red-300"></p>
+      <p id="login-message" role="status" aria-live="polite" class="mt-4 text-sm text-gray-300"></p>
     </section>
 
     <section id="dashboard" class="hidden">

@@ -23,8 +23,9 @@ if (!config.url || !config.anonKey) {
     dashboardMessage.className = `mb-6 text-sm ${isError ? "text-red-300" : "text-green-300"}`;
   }
 
-  function showLoginMessage(message) {
+  function showLoginMessage(message, isError = false) {
     loginMessage.textContent = message;
+    loginMessage.className = `mt-4 text-sm ${isError ? "text-red-300" : "text-gray-300"}`;
   }
 
   async function checkSession() {
@@ -439,13 +440,38 @@ if (!config.url || !config.anonKey) {
     const password = document.getElementById("login-password").value;
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      showLoginMessage(`Connexion impossible : ${error.message}`);
+      showLoginMessage(`Connexion impossible : ${error.message}`, true);
       return;
     }
     try {
       await showDashboard(data.user);
     } catch (dashboardError) {
-      showLoginMessage(dashboardError.message);
+      showLoginMessage(dashboardError.message, true);
+    }
+  });
+
+  document.getElementById("forgot-password").addEventListener("click", async event => {
+    const emailInput = document.getElementById("login-email");
+    if (!emailInput.reportValidity()) return;
+
+    const button = event.currentTarget;
+    button.disabled = true;
+    showLoginMessage("");
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        emailInput.value.trim(),
+        { redirectTo: `${window.location.origin}${window.location.pathname}` }
+      );
+      if (error) throw error;
+
+      showLoginMessage(
+        "Si cette adresse correspond à un compte, un lien de réinitialisation sera envoyé."
+      );
+    } catch (error) {
+      showLoginMessage(`Demande impossible : ${error.message}`, true);
+    } finally {
+      button.disabled = false;
     }
   });
 
@@ -474,7 +500,7 @@ if (!config.url || !config.anonKey) {
   });
 
   checkSession().catch(error => {
-    showLoginMessage(`Impossible de charger l’administration : ${error.message}`);
+    showLoginMessage(`Impossible de charger l’administration : ${error.message}`, true);
   });
 
   resetServiceForm();
