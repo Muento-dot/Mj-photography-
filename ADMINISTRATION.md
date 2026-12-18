@@ -1,6 +1,33 @@
 # Administration de MJ Photography
 
-La vitrine reste hébergée sur GitHub Pages. Supabase fournit l’authentification, les données modifiables des prestations/albums et le stockage des photos. Le navigateur utilise uniquement l’URL du projet Supabase et sa clé publique (publishable/anon). Ne placez jamais la clé `service_role` dans un fichier du site.
+La vitrine publique est hébergée sur GitHub Pages et lit désormais les prestations et albums dans `content.json`. Pour les changements courants, transmettez les tarifs, textes et photos à intégrer au dépôt GitHub; la publication se fait ensuite via GitHub Pages. Les images du portfolio doivent être ajoutées sous `images/albums/` et référencées dans `content.json`.
+
+Le panneau et les fichiers d’administration Supabase sont conservés dans le dépôt, mais les changements qui y sont faits ne mettent pas à jour la vitrine publique. La configuration Supabase ci-dessous décrit toujours l’installation du panneau et du stockage Supabase si vous choisissez de vous en servir.
+
+## Gestion du contenu public avec GitHub
+
+- Modifiez la liste `services` dans `content.json` pour changer les prix, devises, descriptions, détails ou offres visibles.
+- Ajoutez les fichiers photo à `images/albums/`, puis ajoutez un objet album à la liste `albums`. Chaque photo doit avoir son chemin de dépôt et un texte alternatif.
+- Les catégories reconnues sont `portrait`, `mariage` et `evenement`. Un album vide ou sans photos n’est pas utile dans la galerie.
+- Après chaque modification publiée sur `main`, GitHub Actions redéploie le site.
+
+Exemple de structure d’album :
+
+```json
+{
+  "id": "mariage-exemple",
+  "title": "Mariage Exemple",
+  "category": "mariage",
+  "date": "2026",
+  "description": "Cérémonie et réception.",
+  "photos": [
+    {
+      "src": "images/albums/mariage-exemple-01.jpg",
+      "alt": "Les mariés pendant la cérémonie"
+    }
+  ]
+}
+```
 
 ## Configuration initiale de Supabase
 

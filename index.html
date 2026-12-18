@@ -212,7 +212,7 @@
 
       <div id="album-list" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
       <p id="content-error" role="status" class="hidden mt-6 text-center text-sm text-red-300">
-        Le contenu n’a pas pu être actualisé. Veuillez réessayer plus tard.
+        Impossible de charger le catalogue du site. Veuillez réessayer plus tard.
       </p>
 
       <div id="album-detail" class="hidden">
@@ -459,11 +459,7 @@
     <img id="lightbox-photo" src="" alt="" class="max-h-[95vh] max-w-[95vw] rounded-lg object-contain">
   </dialog>
 
-  <script src="supabase-config.js"></script>
   <script>
-    const config = window.SUPABASE_CONFIG || {};
-    let supabase = null;
-
     // Navigation mobile
     const menuButton = document.getElementById("menu-button");
     const mobileMenu = document.getElementById("mobile-menu");
@@ -489,59 +485,7 @@
       if (event.key === "Escape") closeMobileMenu();
     });
 
-    // Sample content is shown until Supabase is configured and returns live content.
-    let albums = [
-      {
-        id: "portrait-amina",
-        title: "Portrait d’Amina",
-        category: "portrait",
-        categoryLabel: "Portrait",
-        date: "2026",
-        description: "Séance portrait en studio et en lumière naturelle.",
-        photos: [
-          {
-            src: "images/albums/portrait-amina-01.jpg",
-            alt: "Portrait d’Amina en lumière naturelle"
-          },
-          {
-            src: "images/albums/portrait-amina-02.jpg",
-            alt: "Portrait d’Amina réalisé en studio"
-          }
-        ]
-      },
-      {
-        id: "mariage-kabongo",
-        title: "Mariage Kabongo",
-        category: "mariage",
-        categoryLabel: "Mariage",
-        date: "2026",
-        description: "Moments de la cérémonie et de la réception.",
-        photos: [
-          {
-            src: "images/albums/mariage-kabongo-01.jpg",
-            alt: "Les mariés pendant la cérémonie"
-          },
-          {
-            src: "images/albums/mariage-kabongo-02.jpg",
-            alt: "Moments de célébration à la réception"
-          }
-        ]
-      },
-      {
-        id: "collation-grades",
-        title: "Collation de grades",
-        category: "evenement",
-        categoryLabel: "Événement",
-        date: "2026",
-        description: "Portraits et moments forts de la cérémonie.",
-        photos: [
-          {
-            src: "images/albums/collation-grades-01.jpg",
-            alt: "Diplômés lors de la collation de grades"
-          }
-        ]
-      }
-    ];
+    let albums = [];
 
     const albumList = document.getElementById("album-list");
     const albumDetail = document.getElementById("album-detail");
@@ -708,45 +652,6 @@
 
     renderAlbums();
 
-    const fallbackServices = [
-      {
-        id: "portrait",
-        title: "Séance Portrait",
-        description: "Idéal pour réseaux sociaux, CV, anniversaire ou book personnel.",
-        price: 70,
-        price_label: "",
-        price_unit: "/ séance",
-        details: ["1 h 30 de prise de vue", "Studio ou extérieur", "2 tenues au choix", "15 photos retouchées en haute définition"],
-        featured: false,
-        button_label: "Réserver ce pack",
-        sort_order: 1
-      },
-      {
-        id: "evenement",
-        title: "Événements & Grades",
-        description: "Collation de grades, anniversaire, baptême ou événement corporate.",
-        price: 230,
-        price_label: "",
-        price_unit: "/ demi-journée",
-        details: ["Couverture jusqu’à 4 heures", "Photos illimitées triées et étalonnées", "10 portraits clés retouchés en détail", "Galerie en ligne partageable", "Clé USB personnalisée incluse"],
-        featured: true,
-        button_label: "Réserver ce pack",
-        sort_order: 2
-      },
-      {
-        id: "mariage",
-        title: "Reportage Mariage",
-        description: "Couverture complète des préparatifs jusqu’à la soirée.",
-        price: null,
-        price_label: "Sur devis",
-        price_unit: "",
-        details: ["Équipe de 2 photographes dédiés", "Séance engagement offerte", "Toutes les photos traitées en haute définition", "Album photo prestige 30 × 30 cm"],
-        featured: false,
-        button_label: "Demander un devis",
-        sort_order: 3
-      }
-    ];
-
     function serviceValue(service) {
       const price = service.price == null
         ? (service.price_label || "Sur devis")
@@ -828,55 +733,36 @@
       serviceSelect.appendChild(otherOption);
     }
 
-    async function loadManagedContent() {
-      renderServices(fallbackServices);
-      if (!config.url || !config.anonKey) return;
-
+    async function loadSiteContent() {
       try {
-        const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
-        supabase = createClient(config.url, config.anonKey);
-        const [{ data: services, error: serviceError }, { data: albumRows, error: albumError }] =
-          await Promise.all([
-            supabase.from("services").select("*").eq("active", true).order("sort_order"),
-            supabase.from("albums")
-              .select("*, album_photos(id, storage_path, alt, sort_order)")
-              .eq("published", true)
-              .order("sort_order")
-          ]);
+        const response = await fetch("content.json", { cache: "no-cache" });
+        if (!response.ok) {
+          throw new Error(`Chargement de content.json impossible (${response.status}).`);
+        }
 
-        if (serviceError) throw serviceError;
-        if (albumError) throw albumError;
+        const content = await response.json();
+        if (!Array.isArray(content.services) || !Array.isArray(content.albums)) {
+          throw new Error("Le catalogue doit contenir les listes services et albums.");
+        }
 
-        renderServices(services);
-        albums = await Promise.all(albumRows.map(async album => ({
-          id: album.id,
-          title: album.title,
-          category: album.category,
+        renderServices(content.services.sort((a, b) => a.sort_order - b.sort_order));
+        albums = content.albums.map(album => ({
+          ...album,
           categoryLabel: {
             portrait: "Portrait",
             mariage: "Mariage",
             evenement: "Événement"
-          }[album.category],
-          date: album.date_label,
-          description: album.description,
-          photos: await Promise.all(album.album_photos
-            .sort((a, b) => a.sort_order - b.sort_order)
-            .map(async photo => {
-              const { data, error } = await supabase.storage
-                .from("portfolio")
-                .createSignedUrl(photo.storage_path, 3600);
-              if (error) throw error;
-              return { src: data.signedUrl, alt: photo.alt };
-            }))
-        }))).then(rows => rows.filter(album => album.photos.length > 0));
+          }[album.category] || album.category,
+          photos: Array.isArray(album.photos) ? album.photos : []
+        }));
         renderAlbums();
       } catch (error) {
-        console.error("Impossible de charger le contenu administrable :", error);
+        console.error("Impossible de charger le catalogue du site :", error);
         contentError.classList.remove("hidden");
       }
     }
 
-    loadManagedContent();
+    loadSiteContent();
 
     // Envoi du formulaire vers WhatsApp
     document.getElementById("booking-form").addEventListener("submit", event => {
