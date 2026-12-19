@@ -211,6 +211,10 @@
       </div>
 
       <div id="album-list" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+      <p id="content-error" role="status" class="hidden mt-6 text-center text-sm text-red-300">
+        Impossible de charger le catalogue du site. Veuillez réessayer plus tard.
+      </p>
+
       <div id="album-detail" class="hidden">
         <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -455,7 +459,6 @@
     <img id="lightbox-photo" src="" alt="" class="max-h-[95vh] max-w-[95vw] rounded-lg object-contain">
   </dialog>
 
-  <script src="site-content.js"></script>
   <script>
     // Navigation mobile
     const menuButton = document.getElementById("menu-button");
@@ -482,8 +485,7 @@
       if (event.key === "Escape") closeMobileMenu();
     });
 
-    const albums = (window.SITE_CONTENT?.albums || [])
-      .filter(album => album.published !== false);
+    let albums = [];
 
     const albumList = document.getElementById("album-list");
     const albumDetail = document.getElementById("album-detail");
@@ -496,6 +498,8 @@
     const lightboxClose = document.getElementById("lightbox-close");
     const serviceList = document.getElementById("service-list");
     const serviceSelect = document.getElementById("service-type");
+    const contentError = document.getElementById("content-error");
+
     let activeCategory = "all";
 
     function createAlbumCard(album) {
@@ -648,10 +652,6 @@
 
     renderAlbums();
 
-    const services = (window.SITE_CONTENT?.services || [])
-      .filter(service => service.active !== false)
-      .sort((a, b) => a.sort_order - b.sort_order);
-
     function serviceValue(service) {
       const price = service.price == null
         ? (service.price_label || "Sur devis")
@@ -733,7 +733,36 @@
       serviceSelect.appendChild(otherOption);
     }
 
-    renderServices(services);
+    async function loadSiteContent() {
+      try {
+        const response = await fetch("content.json", { cache: "no-cache" });
+        if (!response.ok) {
+          throw new Error(`Chargement de content.json impossible (${response.status}).`);
+        }
+
+        const content = await response.json();
+        if (!Array.isArray(content.services) || !Array.isArray(content.albums)) {
+          throw new Error("Le catalogue doit contenir les listes services et albums.");
+        }
+
+        renderServices(content.services.sort((a, b) => a.sort_order - b.sort_order));
+        albums = content.albums.map(album => ({
+          ...album,
+          categoryLabel: {
+            portrait: "Portrait",
+            mariage: "Mariage",
+            evenement: "Événement"
+          }[album.category] || album.category,
+          photos: Array.isArray(album.photos) ? album.photos : []
+        }));
+        renderAlbums();
+      } catch (error) {
+        console.error("Impossible de charger le catalogue du site :", error);
+        contentError.classList.remove("hidden");
+      }
+    }
+
+    loadSiteContent();
 
     // Envoi du formulaire vers WhatsApp
     document.getElementById("booking-form").addEventListener("submit", event => {
