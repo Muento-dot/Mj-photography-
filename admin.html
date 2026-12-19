@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0A0B0E">
-  <title>Administration — MJ Photography</title>
+  <meta name="description" content="Gestion du site MJ Photography depuis son dépôt GitHub.">
+  <title>Gestion du site — MJ Photography</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -19,126 +20,40 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
-  <style>
-    :focus-visible { outline: 3px solid #D4A017; outline-offset: 3px; }
-  </style>
+  <style>:focus-visible { outline: 3px solid #D4A017; outline-offset: 3px; }</style>
 </head>
 <body class="min-h-screen bg-dark font-sans text-gray-100 antialiased">
   <header class="border-b border-white/10 bg-black px-6 py-4">
-    <div class="mx-auto flex max-w-6xl items-center justify-between">
+    <div class="mx-auto flex max-w-4xl items-center justify-between">
       <a href="index.html" class="font-serif text-xl text-gold">MJ Photography</a>
       <a href="index.html" class="text-sm text-gray-300 hover:text-gold">Retour au site</a>
     </div>
   </header>
-
-  <main class="mx-auto max-w-6xl px-6 py-12">
-    <section id="login-panel" class="mx-auto max-w-md rounded-xl border border-white/10 bg-darkCard p-8">
-      <h1 class="font-serif text-3xl">Administration</h1>
-      <p class="mt-2 text-sm text-gray-400">Connectez-vous avec votre compte administrateur.</p>
-      <form id="login-form" class="mt-8 space-y-5">
-        <label class="block text-sm text-gray-300">
-          Adresse e-mail
-          <input id="login-email" type="email" autocomplete="username" required class="mt-2 w-full rounded border border-white/10 bg-dark px-4 py-3 text-white">
-        </label>
-        <label class="block text-sm text-gray-300">
-          Mot de passe
-          <input id="login-password" type="password" autocomplete="current-password" required class="mt-2 w-full rounded border border-white/10 bg-dark px-4 py-3 text-white">
-        </label>
-        <button class="w-full rounded bg-gold px-4 py-3 font-semibold text-dark hover:bg-yellow-500">Se connecter</button>
-      </form>
-      <p id="login-message" role="status" class="mt-4 text-sm text-red-300"></p>
-    </section>
-
-    <section id="dashboard" class="hidden">
-      <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+  <main class="mx-auto max-w-4xl px-6 py-12">
+    <section class="rounded-xl border border-white/10 bg-darkCard p-8">
+      <p class="text-xs font-semibold uppercase tracking-widest text-gold">Gestion sans Supabase</p>
+      <h1 class="mt-2 font-serif text-3xl md:text-4xl">Le site est géré dans GitHub</h1>
+      <p class="mt-4 text-sm leading-6 text-gray-300">
+        Les prestations et les albums sont enregistrés dans le dépôt du site. Il n’y a plus de connexion administrateur ni de formulaire de modification sur cette page.
+      </p>
+      <div class="mt-8 space-y-5 text-sm leading-6 text-gray-300">
         <div>
-          <p id="account-role" class="text-xs font-semibold uppercase tracking-widest text-gold"></p>
-          <h1 class="mt-2 font-serif text-3xl md:text-4xl">Gestion du site</h1>
-          <p id="account-email" class="mt-2 text-sm text-gray-400"></p>
+          <h2 class="font-semibold text-white">Mettre à jour les prestations</h2>
+          <p>Les tarifs, descriptions et détails se trouvent dans <code class="text-gold">site-content.js</code>.</p>
         </div>
-        <button id="logout-button" type="button" class="rounded border border-white/20 px-4 py-2 text-sm hover:border-gold hover:text-gold">Déconnexion</button>
+        <div>
+          <h2 class="font-semibold text-white">Gérer le portfolio</h2>
+          <p>Ajoutez les photos dans <code class="text-gold">images/albums/</code> et référencez-les dans la liste des albums de <code class="text-gold">site-content.js</code>.</p>
+        </div>
+        <div>
+          <h2 class="font-semibold text-white">Demander un changement</h2>
+          <p>Décrivez ici le texte, tarif, album ou photo à modifier. Les changements préparés dans le dépôt seront visibles après leur publication sur GitHub Pages.</p>
+        </div>
       </div>
-
-      <p id="dashboard-message" role="status" aria-live="polite" class="mb-6 text-sm"></p>
-      <form id="set-password-form" class="mb-8 hidden max-w-xl rounded-xl border border-white/10 bg-darkCard p-6">
-        <h2 class="font-serif text-xl">Créer votre mot de passe</h2>
-        <p class="mt-2 text-sm text-gray-400">Choisissez un mot de passe d’au moins 8 caractères pour sécuriser votre compte.</p>
-        <label class="mt-4 block text-sm">Nouveau mot de passe
-          <input id="new-password" type="password" minlength="8" autocomplete="new-password" required class="mt-2 w-full rounded border border-white/10 bg-dark px-4 py-3">
-        </label>
-        <label class="mt-4 block text-sm">Confirmer le mot de passe
-          <input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required class="mt-2 w-full rounded border border-white/10 bg-dark px-4 py-3">
-        </label>
-        <button class="mt-4 rounded bg-gold px-4 py-2 font-semibold text-dark hover:bg-yellow-500">Enregistrer le mot de passe</button>
-      </form>
-
-      <div class="grid gap-8 lg:grid-cols-2">
-        <section class="rounded-xl border border-white/10 bg-darkCard p-6">
-          <h2 class="font-serif text-2xl">Prestations et tarifs</h2>
-          <p class="mt-2 text-sm text-gray-400">Modifiez le prix, le montant, la description et les détails affichés.</p>
-          <form id="service-form" class="mt-6 space-y-4">
-            <input id="service-id" type="hidden">
-            <label class="block text-sm">Nom<input id="service-title" required maxlength="100" class="mt-1 w-full rounded border border-white/10 bg-dark px-3 py-2"></label>
-            <label class="block text-sm">Description<textarea id="service-description" rows="2" maxlength="500" class="mt-1 w-full rounded border border-white/10 bg-dark px-3 py-2"></textarea></label>
-            <div class="grid grid-cols-2 gap-4">
-              <label class="block text-sm">Prix (laisser vide pour un devis)<input id="service-price" type="number" min="0" step="0.01" class="mt-1 w-full rounded border border-white/10 bg-dark px-3 py-2"></label>
-              <label class="block text-sm">Devise<input id="service-currency" value="$" maxlength="8" class="mt-1 w-full rounded border border-white/10 bg-dark px-3 py-2"></label>
-            </div>
-            <label class="block text-sm">Texte si prix vide<input id="service-price-label" value="Sur devis" maxlength="50" class="mt-1 w-full rounded border border-white/10 bg-dark px-3 py-2"></label>
-            <label class="block text-sm">Unité (ex. / séance)<input id="service-price-unit" maxlength="50" class="mt-1 w-full rounded border border-white/10 bg-dark px-3 py-2"></label>
-            <label class="block text-sm">Détails (un par ligne)<textarea id="service-details" rows="4" class="mt-1 w-full rounded border border-white/10 bg-dark px-3 py-2"></textarea></label>
-            <div class="flex flex-wrap gap-4 text-sm">
-              <label class="flex items-center gap-2"><input id="service-featured" type="checkbox"> Mettre en avant</label>
-              <label class="flex items-center gap-2"><input id="service-active" type="checkbox" checked> Visible sur le site</label>
-            </div>
-            <div class="flex gap-3">
-              <button class="rounded bg-gold px-4 py-2 font-semibold text-dark hover:bg-yellow-500">Enregistrer</button>
-              <button id="service-cancel" type="button" class="rounded border border-white/20 px-4 py-2">Effacer le formulaire</button>
-            </div>
-          </form>
-          <div id="services-admin-list" class="mt-6 space-y-3"></div>
-        </section>
-
-        <section class="rounded-xl border border-white/10 bg-darkCard p-6">
-          <h2 class="font-serif text-2xl">Portfolio</h2>
-          <p class="mt-2 text-sm text-gray-400">Créez un album puis importez plusieurs photos depuis votre appareil (JPEG, PNG ou WebP, 15 Mo maximum par photo).</p>
-          <form id="album-form" class="mt-6 space-y-4">
-            <input id="album-id" type="hidden">
-            <label class="block text-sm">Titre<input id="album-title-input" required maxlength="120" class="mt-1 w-full rounded border border-white/10 bg-dark px-3 py-2"></label>
-            <label class="block text-sm">Catégorie
-              <select id="album-category-input" class="mt-1 w-full rounded border border-white/10 bg-dark px-3 py-2">
-                <option value="portrait">Portrait</option>
-                <option value="mariage">Mariage</option>
-                <option value="evenement">Événement</option>
-              </select>
-            </label>
-            <label class="block text-sm">Description<textarea id="album-description-input" rows="2" maxlength="500" class="mt-1 w-full rounded border border-white/10 bg-dark px-3 py-2"></textarea></label>
-            <label class="block text-sm">Date affichée<input id="album-date-input" maxlength="30" class="mt-1 w-full rounded border border-white/10 bg-dark px-3 py-2"></label>
-            <label class="block text-sm">Ajouter des photos<input id="album-files" type="file" accept="image/jpeg,image/png,image/webp" multiple class="mt-2 block w-full text-sm text-gray-300"></label>
-            <label class="flex items-center gap-2 text-sm"><input id="album-published-input" type="checkbox" checked> Publier l’album</label>
-            <div class="flex gap-3">
-              <button class="rounded bg-gold px-4 py-2 font-semibold text-dark hover:bg-yellow-500">Enregistrer l’album</button>
-              <button id="album-cancel" type="button" class="rounded border border-white/20 px-4 py-2">Nouvel album</button>
-            </div>
-          </form>
-          <div id="albums-admin-list" class="mt-6 space-y-5"></div>
-        </section>
-      </div>
-
-      <section id="invite-panel" class="mt-8 hidden rounded-xl border border-white/10 bg-darkCard p-6">
-        <h2 class="font-serif text-2xl">Administrateurs secondaires</h2>
-        <p class="mt-2 text-sm text-gray-400">Les éditeurs peuvent gérer les tarifs et le portfolio, mais pas les comptes.</p>
-        <form id="invite-form" class="mt-5 flex flex-wrap gap-3">
-          <label class="sr-only" for="invite-email">Adresse e-mail de la personne à inviter</label>
-          <input id="invite-email" type="email" required placeholder="nom@exemple.com" class="min-w-60 flex-1 rounded border border-white/10 bg-dark px-4 py-3">
-          <button class="rounded bg-gold px-5 py-3 font-semibold text-dark hover:bg-yellow-500">Envoyer une invitation</button>
-        </form>
-        <div id="admins-list" class="mt-5 space-y-2 text-sm text-gray-300"></div>
-      </section>
+      <a href="ADMINISTRATION.md" class="mt-8 inline-block rounded bg-gold px-5 py-3 text-sm font-semibold text-dark hover:bg-yellow-500">
+        Lire le guide de gestion
+      </a>
     </section>
   </main>
-
-  <script src="supabase-config.js"></script>
-  <script type="module" src="admin.js"></script>
 </body>
 </html>
