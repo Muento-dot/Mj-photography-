@@ -59,5 +59,28 @@ window.SITE_CONTENT = {
       sort_order: 3
     }
   ],
-  albums: []
+  albums: [
+    {
+      id: "mariage-drive",
+      title: "Mariage",
+      category: "mariage",
+      categoryLabel: "Mariage",
+      date: "2026",
+      description: "Sélection de photos de mariage.",
+      photos: [
+        {
+          src: "https://drive.google.com/thumbnail?id=1BSm1qbZzuO3XkeBIk5_FSjIYwPZtSvww&sz=w1600",
+          alt: "Photo de mariage 1"
+        },
+        {
+          src: "https://drive.google.com/thumbnail?id=1xXGzKNhACdMpB7h6GYfi_1EIB8EN6D9q&sz=w1600",
+          alt: "Photo de mariage 2"
+        },
+        {
+          src: "https://drive.google.com/thumbnail?id=1HYyilMSja3gTxAeRxB256WKdsDun7QgW&sz=w1600",
+          alt: "Photo de mariage 3"
+        }
+      ]
+    }
+  ]
 };
